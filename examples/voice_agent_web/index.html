@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한국어 음성 에이전트 스타터 · Cartesia</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f5;
+      --card: #ffffff;
+      --ink: #1c1c1c;
+      --muted: #6b6b6b;
+      --accent: #2456ff;
+      --border: #e3e3e0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141414;
+        --card: #1e1e1e;
+        --ink: #f2f2f2;
+        --muted: #a8a8a8;
+        --accent: #7aa2ff;
+        --border: #333333;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    main { width: 100%; max-width: 640px; }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); margin: 0 0 24px; line-height: 1.55; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      line-height: 1.6;
+      background: transparent;
+      color: inherit;
+    }
+    textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: inherit;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 10px 18px;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    #status {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+    .meter { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .meter div {
+      flex: 1 1 120px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meter span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .meter strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    audio { width: 100%; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>한국어 음성 에이전트 스타터</h1>
+    <p class="lead">
+      문장을 입력하면 서버가 Cartesia Sonic으로 합성해 돌려줍니다.
+      API 키는 서버에만 있고 브라우저로 전달되지 않습니다.
+    </p>
+    <div class="card">
+      <label for="text">말할 문장</label>
+      <textarea id="text" maxlength="500" placeholder="예: 안녕하세요, 오늘 특가는 15,900원이고 48% 할인된 가격이에요.">안녕하세요, 오늘 특가는 15,900원이고 48% 할인된 가격이에요.</textarea>
+      <div class="row">
+        <button type="button" class="primary" id="speak">말하기</button>
+        <button type="button" data-sample="2026년 12월 26일 토요일 오전 10시 30분에 시작해요.">날짜 예시</button>
+        <button type="button" data-sample="이 API는 실시간 TTS와 STT를 모두 지원하고, WebSocket 연결도 가능해요.">외래어 예시</button>
+        <button type="button" data-sample="잠시만요, 제가 다시 확인해서 바로 알려 드릴게요.">구어체 예시</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="meter" hidden id="meter">
+        <div><span>첫 오디오까지 (TTFB)</span><strong id="ttfb">—</strong></div>
+        <div><span>전체 응답</span><strong id="total">—</strong></div>
+        <div><span>오디오 길이</span><strong id="duration">—</strong></div>
+      </div>
+      <audio id="player" controls hidden></audio>
+    </div>
+  </main>
+  <script>
+    const textEl = document.getElementById("text");
+    const speakBtn = document.getElementById("speak");
+    const statusEl = document.getElementById("status");
+    const meterEl = document.getElementById("meter");
+    const player = document.getElementById("player");
+    let audioUrl = null;
+
+    document.querySelectorAll("button[data-sample]").forEach((button) => {
+      button.addEventListener("click", () => {
+        textEl.value = button.getAttribute("data-sample") || "";
+        textEl.focus();
+      });
+    });
+
+    speakBtn.addEventListener("click", async () => {
+      const text = textEl.value.trim();
+      if (!text) {
+        statusEl.textContent = "문장을 입력해 주세요.";
+        return;
+      }
+      speakBtn.disabled = true;
+      statusEl.textContent = "합성 중…";
+      const started = performance.now();
+      try {
+        const response = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (!response.ok) {
+          let message = "요청에 실패했어요. (" + response.status + ")";
+          try {
+            const body = await response.json();
+            if (body && body.error) message += " " + body.error;
+          } catch (_) { /* ignore */ }
+          statusEl.textContent = message;
+          return;
+        }
+        const blob = await response.blob();
+        const waited = performance.now() - started;
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(blob);
+        player.src = audioUrl;
+        player.hidden = false;
+        await player.play().catch(() => {});
+        document.getElementById("ttfb").textContent = (response.headers.get("X-TTS-TTFB-Ms") || "—") + " ms";
+        document.getElementById("total").textContent = (response.headers.get("X-TTS-Total-Ms") || "—") + " ms";
+        document.getElementById("duration").textContent = (response.headers.get("X-Audio-Seconds") || "—") + " s";
+        meterEl.hidden = false;
+        statusEl.textContent = "재생 완료 준비! (브라우저 왕복 포함 " + Math.round(waited) + " ms)";
+      } catch (error) {
+        statusEl.textContent = "네트워크 오류: " + (error && error.message ? error.message : error);
+      } finally {
+        speakBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

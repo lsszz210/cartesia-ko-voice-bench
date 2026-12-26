@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "language": "ko",
+  "name": "Korean TTS evaluation sentences (30)",
+  "description": "Standard Korean test sentences for TTS latency and pronunciation checks. Categories: numbers, dates, loanwords (EN/KO code-switching), honorifics (polite/spoken register), long (prosody over long text). Listen for the item named in 'focus'.",
+  "sentences": [
+    {
+      "id": "num_01",
+      "category": "numbers",
+      "text": "오늘 특가는 15,900원이고, 48% 할인된 가격이에요.",
+      "focus": "쉼표 금액과 퍼센트 기호 읽기",
+      "tags": ["금액", "퍼센트"]
+    },
+    {
+      "id": "num_02",
+      "category": "numbers",
+      "text": "가입 혜택은 첫 달 1,234,567원 상당의 크레딧이에요.",
+      "focus": "백만 단위 큰 수 끊어 읽기",
+      "tags": ["금액", "큰수"]
+    },
+    {
+      "id": "num_03",
+      "category": "numbers",
+      "text": "배송은 2~3일 걸리고, 3만 5천 원 이상이면 무료예요.",
+      "focus": "물결 범위 기호(~)와 만·천 단위 혼용",
+      "tags": ["범위", "금액"]
+    },
+    {
+      "id": "num_04",
+      "category": "numbers",
+      "text": "문의 전화는 02-1234-5678이고, 상담 시간은 9시부터 6시까지예요.",
+      "focus": "지역번호 전화번호 나열과 시각",
+      "tags": ["전화번호", "시각"]
+    },
+    {
+      "id": "num_05",
+      "category": "numbers",
+      "text": "1인당 2.5리터, 총 18.5리터를 3등분해서 넣으면 돼요.",
+      "focus": "소수점과 단위 결합",
+      "tags": ["소수", "단위"]
+    },
+    {
+      "id": "num_06",
+      "category": "numbers",
+      "text": "지하철 2호선에서 3호선으로 갈아타고 4번 출구로 나오세요.",
+      "focus": "호선·출구 번호",
+      "tags": ["교통", "번호"]
+    },
+    {
+      "id": "date_01",
+      "category": "dates",
+      "text": "2026년 12월 26일 토요일 오전 10시 30분에 시작해요.",
+      "focus": "연·월·일·요일·시각 순서 읽기",
+      "tags": ["날짜", "시각"]
+    },
+    {
+      "id": "date_02",
+      "category": "dates",
+      "text": "신청 마감은 2027년 1월 10일 자정까지예요.",
+      "focus": "연도가 바뀌는 마감일 표현",
+      "tags": ["마감일"]
+    },
+    {
+      "id": "date_03",
+      "category": "dates",
+      "text": "지난 12월 21일에 정산된 금액은 2027년 1월 5일에 입금돼요.",
+      "focus": "문장 안의 날짜 두 개를 자연스럽게 구분",
+      "tags": ["날짜", "정산"]
+    },
+    {
+      "id": "date_04",
+      "category": "dates",
+      "text": "매주 화요일과 금요일 오후 4시에 새 영상이 올라와요.",
+      "focus": "요일과 오후 시각 표현",
+      "tags": ["요일", "시각"]
+    },
+    {
+      "id": "date_05",
+      "category": "dates",
+      "text": "2026-12-25부터 2027-01-03까지 연휴 기간이에요.",
+      "focus": "하이픈 날짜 형식 읽기",
+      "tags": ["날짜", "형식"]
+    },
+    {
+      "id": "date_06",
+      "category": "dates",
+      "text": "오늘은 12월 26일, 올해가 열흘도 남지 않았어요.",
+      "focus": "월·일과 한글 수사 혼용",
+      "tags": ["날짜", "수사"]
+    },
+    {
+      "id": "loan_01",
+      "category": "loanwords",
+      "text": "이 API는 실시간 TTS와 STT를 모두 지원하고, WebSocket 연결도 가능해요.",
+      "focus": "영문 약어 API·TTS·STT·WebSocket 발음",
+      "tags": ["약어", "기술용어"]
+    },
+    {
+      "id": "loan_02",
+      "category": "loanwords",
+      "text": "Wi-Fi 비밀번호를 입력한 뒤 YouTube 앱에서 로그인하세요.",
+      "focus": "Wi-Fi·YouTube 브랜드 표기 발음",
+      "tags": ["브랜드", "영문혼용"]
+    },
+    {
+      "id": "loan_03",
+      "category": "loanwords",
+      "text": "AI 크리에이터를 위한 무료 플랜은 월 1,000크레딧이고, 유료 플랜은 $29부터 시작해요.",
+      "focus": "영문 약어와 달러 기호·숫자 조합",
+      "tags": ["가격", "달러"]
+    },
+    {
+      "id": "loan_04",
+      "category": "loanwords",
+      "text": "PDF 파일을 다운로드해서 URL을 복사한 다음, 카카오톡으로 공유해 주세요.",
+      "focus": "PDF·URL 이니셜 발음",
+      "tags": ["약어", "파일"]
+    },
+    {
+      "id": "loan_05",
+      "category": "loanwords",
+      "text": "아이폰 기기에서 iCloud 동기화가 꺼져 있으면 QR 코드가 열리지 않아요.",
+      "focus": "iCloud 대소문자 혼합과 QR 발음",
+      "tags": ["브랜드", "약어"]
+    },
+    {
+      "id": "loan_06",
+      "category": "loanwords",
+      "text": "GPT와 Claude, Gemini 중에서 어떤 모델을 써야 할지 비교해 봤어요.",
+      "focus": "서비스 고유명사 나열",
+      "tags": ["고유명사", "비교"]
+    },
+    {
+      "id": "hon_01",
+      "category": "honorifics",
+      "text": "안녕하세요, 오늘도 좋은 하루 보내세요.",
+      "focus": "짧은 인사말의 따뜻한 억양",
+      "tags": ["인사"]
+    },
+    {
+      "id": "hon_02",
+      "category": "honorifics",
+      "text": "혹시 시간 괜찮으실 때 잠깐 통화 가능하실까요?",
+      "focus": "존댓말 의문문의 자연스러운 상승 억양",
+      "tags": ["존댓말", "질문"]
+    },
+    {
+      "id": "hon_03",
+      "category": "honorifics",
+      "text": "주문하신 상품은 내일 오전까지 도착할 예정입니다.",
+      "focus": "격식체(~습니다) 안내 문장",
+      "tags": ["격식체", "안내"]
+    },
+    {
+      "id": "hon_04",
+      "category": "honorifics",
+      "text": "이거 진짜 괜찮아요. 한번 써 보시면 왜 인기 있는지 바로 아실 거예요.",
+      "focus": "구어체와 존댓말이 섞인 추천 문장",
+      "tags": ["구어체", "존댓말"]
+    },
+    {
+      "id": "hon_05",
+      "category": "honorifics",
+      "text": "감사합니다, 도움이 되셨다면 구독과 좋아요 한 번씩 부탁드려요.",
+      "focus": "감사 인사와 부드러운 요청",
+      "tags": ["감사", "요청"]
+    },
+    {
+      "id": "hon_06",
+      "category": "honorifics",
+      "text": "잠시만요, 제가 다시 확인해서 바로 알려 드릴게요.",
+      "focus": "전화 응대형 구어체 억양",
+      "tags": ["구어체", "응대"]
+    },
+    {
+      "id": "long_01",
+      "category": "long",
+      "text": "아침에 일어나면 가장 먼저 따뜻한 물 한 잔을 마시고, 창문을 열어 십 분 정도 환기를 시킨 다음에 하루 일정을 정리하면 머리가 훨씬 맑아집니다.",
+      "focus": "긴 문장에서 쉼표 호흡과 끝부분까지 일정한 속도",
+      "tags": ["긴문장", "호흡"]
+    },
+    {
+      "id": "long_02",
+      "category": "long",
+      "text": "처음 API를 연결할 때는 키를 코드에 직접 적지 말고 환경 변수에 저장한 뒤, 작은 문장 하나를 합성해서 결과 파일이 정상적으로 만들어지는지 먼저 확인하는 것이 안전합니다.",
+      "focus": "긴 설명문에서 기술 용어와 자연스러운 연결",
+      "tags": ["긴문장", "설명문"]
+    },
+    {
+      "id": "long_03",
+      "category": "long",
+      "text": "오늘 소개하는 제품은 주방에서 오래 사용할수록 관리가 쉬워서 인기가 많고, 특히 설거지 후에 물기만 잘 닦아 두면 냄새와 얼룩이 거의 생기지 않아서 매일 쓰기 편하다는 후기가 많습니다.",
+      "focus": "긴 문장에서 강조 위치와 문장 끝 하강",
+      "tags": ["긴문장", "리뷰"]
+    },
+    {
+      "id": "long_04",
+      "category": "long",
+      "text": "신청서에는 사용 목적과 앞으로의 활동 계획을 구체적으로 적는 것이 좋습니다. 특히 지난달에 진행한 프로젝트에서 어떤 결과를 냈는지 숫자와 함께 설명하면 담당자가 내용을 이해하기 훨씬 수월합니다.",
+      "focus": "두 문장을 이어 읽을 때의 속도와 문단 사이 휴지",
+      "tags": ["긴문장", "안내"]
+    },
+    {
+      "id": "long_05",
+      "category": "long",
+      "text": "여행을 준비할 때는 항공권과 숙소를 먼저 예약하고, 현지 교통편과 환전 계획을 세운 뒤에 가방을 싸는 순서로 진행하면 빠뜨리는 물건이 줄어들고 출발 전날에 급하게 준비하는 일도 없어집니다.",
+      "focus": "긴 안내문에서 항목 나열 리듬",
+      "tags": ["긴문장", "여행"]
+    },
+    {
+      "id": "long_06",
+      "category": "long",
+      "text": "음성 합성 결과를 평가할 때는 문장 하나만 들어 보고 판단하지 말고, 같은 문장을 세 번 이상 반복해서 들으면서 첫소리와 숫자 읽기, 문장 끝 억양이 매번 비슷하게 나오는지 확인해야 합니다.",
+      "focus": "긴 설명문의 또박또박한 전달과 마무리 억양",
+      "tags": ["긴문장", "평가"]
+    }
+  ]
+}

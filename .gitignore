@@ -1,0 +1,26 @@
+# Reports, audio and local env files
+reports/
+out/
+*.wav
+*.mp3
+*.json.out
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
