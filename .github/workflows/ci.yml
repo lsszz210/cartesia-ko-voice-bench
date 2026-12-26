@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Secret and PII scan
+        run: python3 scripts/scan_secrets.py .
+      - name: Validate Korean dataset
+        run: python3 -m bench validate
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Offline CLI smoke run (no API key)
+        run: python3 -m bench run --mode offline --limit 2 --sample-rate 16000 --out-dir /tmp/bench-smoke
