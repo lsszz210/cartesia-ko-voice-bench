@@ -26,5 +26,9 @@ jobs:
         run: python3 -m bench validate
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
-      - name: Offline CLI smoke run (no API key)
-        run: python3 -m bench run --mode offline --limit 2 --sample-rate 16000 --out-dir /tmp/bench-smoke
+      - name: Offline CLI smoke run, SVG chart and compare (no API key)
+        run: |
+          python3 -m bench run --mode offline --limit 2 --sample-rate 16000 --formats md,json,svg --out-dir /tmp/bench-smoke
+          python3 -m bench run --mode offline --limit 2 --sample-rate 16000 --out-dir /tmp/bench-smoke-b
+          python3 -m bench compare --baseline /tmp/bench-smoke/report.json --candidate /tmp/bench-smoke-b/report.json --out-dir /tmp/bench-compare
+
