@@ -24,10 +24,17 @@ from bench.corpus import (  # noqa: E402
 class BundledDatasetTests(unittest.TestCase):
     def test_bundled_dataset_loads_and_covers_every_category(self):
         sentences = load_dataset()
-        self.assertGreaterEqual(len(sentences), 30)
+        self.assertEqual(len(sentences), 36)
         counts = category_counts(sentences)
         for category in CATEGORIES:
-            self.assertGreaterEqual(counts[category], 5, f"category {category} has too few sentences")
+            self.assertEqual(counts[category], 6, f"category {category} should have 6 sentences")
+        self.assertIn("edge", CATEGORIES)
+
+    def test_edge_sentences_cover_currency_and_versions(self):
+        edge = [s for s in load_dataset() if s.category == "edge"]
+        texts = " ".join(s.text for s in edge)
+        for marker in ("₩", "$", "%", "/", ":"):
+            self.assertIn(marker, texts)
 
     def test_every_sentence_has_required_fields(self):
         for sentence in load_dataset():

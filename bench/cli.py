@@ -14,8 +14,15 @@ from .client import (
     DEFAULT_MODEL_ID,
     CartesiaError,
 )
+from .compare import (
+    DEFAULT_TOLERANCE_MS,
+    DEFAULT_TOLERANCE_PCT,
+    compare_reports,
+    load_report,
+    write_compare,
+)
 from .corpus import CorpusError, category_counts, filter_sentences, load_dataset
-from .report import write_reports
+from .report import SUPPORTED_FORMATS, write_reports
 from .runner import RunConfig, build_client, run_benchmark
 
 
@@ -58,7 +65,11 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--sentence", action="append", default=[], help="Filter sentence id (repeatable)")
     run.add_argument("--limit", type=int, default=None)
     run.add_argument("--label", default="", help="Optional label stored in the report")
-    run.add_argument("--formats", default="md,json", help="Comma-separated report formats: md,json")
+    run.add_argument(
+        "--formats",
+        default="md,json",
+        help="Comma-separated report formats: md,json,svg (svg = per-category TTFB bar chart)",
+    )
     run.add_argument("--quiet", action="store_true", help="Do not print per-sentence progress to stderr")
 
     list_cmd = sub.add_parser("list", help="List the benchmark sentences")
@@ -67,6 +78,17 @@ def _build_parser() -> argparse.ArgumentParser:
 
     validate_cmd = sub.add_parser("validate", help="Validate a dataset file")
     validate_cmd.add_argument("--dataset", default=None)
+
+    compare_cmd = sub.add_parser(
+        "compare", help="Compare a baseline report.json with a candidate report.json"
+    )
+    compare_cmd.add_argument("--baseline", required=True, help="Path to the baseline report.json")
+    compare_cmd.add_argument("--candidate", required=True, help="Path to the candidate report.json")
+    compare_cmd.add_argument("--out-dir", default="reports/compare", help="Directory for compare.md / .json / .svg")
+    compare_cmd.add_argument("--formats", default="md,json,svg", help="Comma-separated: md,json,svg")
+    compare_cmd.add_argument("--tolerance-ms", type=float, default=DEFAULT_TOLERANCE_MS)
+    compare_cmd.add_argument("--tolerance-pct", type=float, default=DEFAULT_TOLERANCE_PCT)
+    compare_cmd.add_argument("--quiet", action="store_true", help="Do not print the delta summary")
 
     return parser
 
@@ -95,9 +117,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
     formats = _split_csv([args.formats])
     if not formats:
         raise ValueError("at least one output format is required (--formats md,json)")
-    unknown_formats = sorted(set(formats) - {"md", "json"})
+    unknown_formats = sorted(set(formats) - set(SUPPORTED_FORMATS))
     if unknown_formats:
-        raise ValueError(f"unknown output format(s): {', '.join(unknown_formats)} (allowed: md, json)")
+        raise ValueError(
+            f"unknown output format(s): {', '.join(unknown_formats)} (allowed: {', '.join(SUPPORTED_FORMATS)})"
+        )
     client = build_client(cfg, api_key=api_key)  # validates live credentials before any request
 
     progress = None
@@ -142,6 +166,37 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_compare(args: argparse.Namespace) -> int:
+    baseline = load_report(args.baseline)
+    candidate = load_report(args.candidate)
+    result = compare_reports(
+        baseline,
+        candidate,
+        tolerance_ms=args.tolerance_ms,
+        tolerance_pct=args.tolerance_pct,
+    )
+    formats = _split_csv([args.formats])
+    if not formats:
+        raise ValueError("at least one output format is required (--formats md,json,svg)")
+    written = write_compare(result, args.out_dir, formats=formats)
+    if not args.quiet:
+        ttfb = result["overall"]["median_ttfb_ms"]
+        print(f"verdict: {result['verdict']}")
+        print(
+            "median ttfb: {b} ms -> {c} ms ({d} ms)  direction={direction}".format(
+                b=ttfb["baseline"] if ttfb["baseline"] is not None else "n/a",
+                c=ttfb["candidate"] if ttfb["candidate"] is not None else "n/a",
+                d=f"{ttfb['delta']:+.1f}" if ttfb["delta"] is not None else "n/a",
+                direction=ttfb["direction"],
+            )
+        )
+        for warning in result["warnings"]:
+            print(f"warning: {warning}")
+        for fmt, path in written.items():
+            print(f"{fmt}: {path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -152,6 +207,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _cmd_list(args)
         if args.command == "validate":
             return _cmd_validate(args)
+        if args.command == "compare":
+            return _cmd_compare(args)
     except (CorpusError, CartesiaError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from .chart import render_category_chart
+
 DEFAULT_FORMATS = ("md", "json")
+SUPPORTED_FORMATS = ("md", "json", "svg")
 
 
 def _fmt(value: Any, digits: int = 1) -> str:
@@ -189,13 +192,16 @@ def write_reports(
     *,
     formats: Iterable[str] = DEFAULT_FORMATS,
 ) -> dict[str, str]:
-    """Write ``report.md`` / ``report.json`` into ``out_dir`` and return their paths."""
+    """Write ``report.md`` / ``report.json`` / ``report.svg`` into ``out_dir`` and return their paths."""
     requested = [fmt.strip().lower() for fmt in formats if fmt.strip()]
     if not requested:
         raise ValueError("at least one output format is required")
-    unknown = set(requested) - {"md", "json"}
+    unknown = set(requested) - set(SUPPORTED_FORMATS)
     if unknown:
-        raise ValueError(f"unknown output format(s): {', '.join(sorted(unknown))} (allowed: md, json)")
+        raise ValueError(
+            f"unknown output format(s): {', '.join(sorted(unknown))} "
+            f"(allowed: {', '.join(SUPPORTED_FORMATS)})"
+        )
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     written: dict[str, str] = {}
@@ -209,4 +215,8 @@ def write_reports(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         written["json"] = str(json_path)
+    if "svg" in requested:
+        svg_path = out_path / "report.svg"
+        svg_path.write_text(render_category_chart(report), encoding="utf-8")
+        written["svg"] = str(svg_path)
     return written

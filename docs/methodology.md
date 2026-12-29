@@ -66,6 +66,25 @@ your network location or hostname. When publishing a live report, also mention
 the region of the machine that ran it (for example "Seoul, KR") and the time
 (UTC) — both materially affect TTFB.
 
+## Comparing runs
+
+`ko-voice-bench compare` diffs two `report.json` files (baseline and candidate):
+
+- Compared metrics: median/p95/mean TTFB, median total request time, median RTF,
+  median realtime speed, and total audio seconds (informational).
+- A metric is `same` when |Δ| ≤ max(`tolerance_ms`, |baseline| × `tolerance_pct` ÷ 100)
+  (defaults: 3 ms and 2 %). RTF and realtime speed use the relative tolerance only.
+  Otherwise the direction is `better`/`worse` — lower is better for latency and RTF,
+  higher is better for realtime speed.
+- The overall `verdict` follows the median TTFB direction: `improved`, `regressed` or
+  `unchanged`. If one report is an offline mock and the other is live, the verdict is
+  `not-comparable` and a warning is emitted.
+- Warnings are also emitted when model id, voice id, language, sample rate, speed or the
+  number of sentences differ between the two runs.
+- Per-sentence values are medians over successful measurements, sorted by |Δ|.
+- Charts (`report.svg`, `compare.svg`) are plain SVG with no dependencies; offline runs
+  stay labelled `OFFLINE MOCK`.
+
 ## Suggested reporting template
 
 ```text
@@ -73,7 +92,7 @@ Model: sonic-3.6  Voice: <voice id>  Language: ko  Output: wav/pcm_s16le 44.1 kH
 Run: 2026-12-26, Seoul KR, Python 3.12, repeats=3, warmup=1
 TTFB median / p95: 412 ms / 688 ms
 RTF median: 0.31 (3.2× real time)
-Sentences: 30 (6 per category), errors: 0
+Sentences: 36 (6 per category, including edge), errors: 0
 ```
 
 ## What this tool does not measure

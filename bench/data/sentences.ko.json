@@ -1,8 +1,8 @@
 {
   "version": 1,
   "language": "ko",
-  "name": "Korean TTS evaluation sentences (30)",
-  "description": "Standard Korean test sentences for TTS latency and pronunciation checks. Categories: numbers, dates, loanwords (EN/KO code-switching), honorifics (polite/spoken register), long (prosody over long text). Listen for the item named in 'focus'.",
+  "name": "Korean TTS evaluation sentences (36)",
+  "description": "Standard Korean test sentences for TTS latency and pronunciation checks. Categories: numbers, dates, loanwords (EN/KO code-switching), honorifics (polite/spoken register), long (prosody over long text), edge (mixed currency/unit/version/code edge cases). Listen for the item named in 'focus'.",
   "sentences": [
     {
       "id": "num_01",
@@ -213,6 +213,48 @@
       "text": "음성 합성 결과를 평가할 때는 문장 하나만 들어 보고 판단하지 말고, 같은 문장을 세 번 이상 반복해서 들으면서 첫소리와 숫자 읽기, 문장 끝 억양이 매번 비슷하게 나오는지 확인해야 합니다.",
       "focus": "긴 설명문의 또박또박한 전달과 마무리 억양",
       "tags": ["긴문장", "평가"]
+    },
+    {
+      "id": "edge_01",
+      "category": "edge",
+      "text": "쿠폰 코드는 WELCOME-2026이고, 12월 31일 23시 59분까지 사용할 수 있어요.",
+      "focus": "대문자·하이픈·숫자가 섞인 코드와 자정 직전 시각",
+      "tags": ["쿠폰", "영문혼용"]
+    },
+    {
+      "id": "edge_02",
+      "category": "edge",
+      "text": "가격은 ₩29,900원이고, 해외 배송은 US$24.99에요.",
+      "focus": "원화 기호와 달러 기호가 붙은 가격 읽기",
+      "tags": ["통화", "가격"]
+    },
+    {
+      "id": "edge_03",
+      "category": "edge",
+      "text": "iPhone 17 Pro Max 256GB 모델이 1위를 차지했어요.",
+      "focus": "대소문자 혼합 제품명과 숫자·단위 붙임 발음",
+      "tags": ["제품명", "영문혼용"]
+    },
+    {
+      "id": "edge_04",
+      "category": "edge",
+      "text": "3.5% 할인은 1/2 가격보다 2배 이상 저렴해요.",
+      "focus": "소수 퍼센트·분수·배수 표현",
+      "tags": ["퍼센트", "분수"]
+    },
+    {
+      "id": "edge_05",
+      "category": "edge",
+      "text": "오후 3:30에 출발하는 KTX 101호를 타고 2시간 30분 후에 도착해요.",
+      "focus": "콜론 시각·열차 편명·소요 시간",
+      "tags": ["시각", "교통"]
+    },
+    {
+      "id": "edge_06",
+      "category": "edge",
+      "text": "A/S 접수는 평일 오전 9시부터 오후 6시까지고, 1588-0000으로 전화하면 돼요.",
+      "focus": "슬래시 약어(A/S)와 대표번호 읽기",
+      "tags": ["약어", "대표번호"]
     }
   ]
 }

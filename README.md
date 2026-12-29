@@ -12,15 +12,18 @@ Python standard library only.
 
 ## What you get
 
-- **30 Korean test sentences** covering the things Korean TTS gets wrong most often:
+- **36 Korean test sentences** covering the things Korean TTS gets wrong most often:
   numbers/units, dates, English–Korean code-switching, honorific/spoken register,
-  and long-form prosody (`bench/data/sentences.ko.json`).
+  long-form prosody, and mixed currency/unit/version/code edge cases (`bench/data/sentences.ko.json`).
 - **TTFB / total latency / RTF measurement** against Cartesia `/tts/bytes`
   (and `/tts/sse` for first-chunk streaming latency).
 - **Offline mock mode** — no API key needed. CI and unit tests run 100% offline.
   Mock reports are labelled `OFFLINE MOCK` with `"simulated": true` so they can
   never be mistaken for real API numbers.
-- **Markdown + JSON reports** with overall and per-category summaries.
+- **Markdown + JSON + SVG reports** with overall and per-category summaries and a
+  dependency-free TTFB bar chart.
+- **Baseline comparison (`compare`)** — diff two `report.json` files into per-metric
+  `better`/`worse`/`same` verdicts, per-category and per-sentence deltas, and a comparison chart.
 - **Starter kit** — quickstart, streaming example, and a localhost web voice-agent UI
   where the API key stays server-side.
 - **Zero runtime dependencies** (Python 3.11+), MIT license, secret/PII scan in CI.
@@ -31,7 +34,7 @@ Python standard library only.
 git clone https://github.com/lsszz210/cartesia-ko-voice-bench.git
 cd cartesia-ko-voice-bench
 
-python3 -m bench validate          # sanity-check the 30-sentence dataset
+python3 -m bench validate          # sanity-check the 36-sentence dataset
 python3 -m bench list              # show sentences and categories
 python3 -m bench run --mode offline --out-dir reports/offline-demo
 ```
@@ -40,7 +43,7 @@ python3 -m bench run --mode offline --out-dir reports/offline-demo
 timings. It exercises the whole pipeline: corpus → client → metrics → report.
 
 ```text
-mode: offline-mock  measured: 30/30  errors: 0
+mode: offline-mock  measured: 36/36  errors: 0
 median ttfb: 181.5 ms  |  median rtf: 0.294  |  median grade: green
 NOTE: offline mock run — synthetic audio and simulated timings (not an API measurement).
 md: reports/offline-demo/report.md
@@ -68,17 +71,44 @@ Useful flags:
 | `--mode` | `offline` | `offline` (mock) or `live` (Cartesia API) |
 | `--repeats` | `1` | Measurements per sentence (use ≥3 for stable medians) |
 | `--warmup` | `0` | Unrecorded calls per sentence before measuring |
-| `--category` | all | Repeatable / comma-separated: `numbers,dates,loanwords,honorifics,long` |
+| `--category` | all | Repeatable / comma-separated: `numbers,dates,loanwords,honorifics,long,edge` |
 | `--sentence` | all | Repeatable sentence id, e.g. `--sentence num_01` |
 | `--limit` | all | Take only the first N sentences |
 | `--speed` | `1.0` | Synthesis speed (keep at 1.0 when comparing runs) |
 | `--sample-rate` | `44100` | Output sample rate (WAV, `pcm_s16le`) |
-| `--out-dir` | `reports/latest` | Where `report.md` and `report.json` are written |
+| `--out-dir` | `reports/latest` | Where `report.md`, `report.json` and `report.svg` are written |
 | `--api-key-env` | `CARTESIA_API_KEY` | Name of the environment variable holding the key |
-| `--formats` | `md,json` | Report formats to write |
+| `--formats` | `md,json` | Report formats to write: `md,json,svg` |
 
 `--api-url`, `--cartesia-version` and `--model` can also come from the
 `CARTESIA_API_URL`, `CARTESIA_VERSION` and `CARTESIA_MODEL_ID` environment variables.
+
+### Compare two runs (baseline vs candidate)
+
+Use `compare` before and after a model, voice or speed change:
+
+```bash
+python3 -m bench run --mode live --voice <old> --out-dir reports/base
+python3 -m bench run --mode live --voice <new> --out-dir reports/cand
+python3 -m bench compare \
+  --baseline reports/base/report.json \
+  --candidate reports/cand/report.json \
+  --out-dir reports/compare
+```
+
+```text
+verdict: improved
+median ttfb: 198.4 ms -> 171.2 ms (-27.2 ms)  direction=better
+md: reports/compare/compare.md
+json: reports/compare/compare.json
+svg: reports/compare/compare.svg
+```
+
+By default a metric is `same` when |Δ| ≤ max(3 ms, 2 % of baseline); otherwise it is
+`better`/`worse` in the preferred direction (lower is better, except realtime speed).
+The report lists per-category medians, the 12 largest per-sentence changes, and
+sentences present in only one report. Comparing a mock run with a live run is flagged
+`not-comparable`. Options: `--tolerance-ms`, `--tolerance-pct`, `--formats md,json,svg`.
 
 ### What the report looks like
 
@@ -88,7 +118,7 @@ Useful flags:
 | Field | Value |
 | --- | --- |
 | Mode | `live` |
-| Sentences measured | 30 / 30 |
+| Sentences measured | 36 / 36 |
 | Errors | 0 |
 
 ## Overall
@@ -116,7 +146,7 @@ Definitions (full details in [docs/methodology.md](docs/methodology.md)):
 
 ## Korean test corpus
 
-`bench/data/sentences.ko.json` — 30 sentences, 6 per category:
+`bench/data/sentences.ko.json` — 36 sentences, 6 per category:
 
 | Category | Count | What it stresses | Example |
 | --- | ---: | --- | --- |
@@ -125,6 +155,7 @@ Definitions (full details in [docs/methodology.md](docs/methodology.md)):
 | `loanwords` | 6 | English–Korean code-switching, acronyms, brand names, `$` prices | `이 API는 실시간 TTS와 STT를 모두 지원하고, WebSocket 연결도 가능해요.` |
 | `honorifics` | 6 | Polite endings, questions, spoken/casual register | `혹시 시간 괜찮으실 때 잠깐 통화 가능하실까요?` |
 | `long` | 6 | Breathing, emphasis, sentence-final intonation over 100+ characters | `아침에 일어나면 가장 먼저 따뜻한 물 한 잔을 마시고, …` |
+| `edge` | 6 | Currency symbols (`₩`, `US$`), percent/fraction/multiple, colon times, uppercase codes & product names, `A/S` and support numbers | `가격은 ₩29,900원이고, 해외 배송은 US$24.99에요.` |
 
 Each entry has an `id`, `category`, `text`, `focus` (what a human listener should
 judge) and `tags`. See [CONTRIBUTING.md](CONTRIBUTING.md) to add sentences.
@@ -165,13 +196,15 @@ Without installing you can always run `python3 -m bench ...` from the repository
 
 ```text
 bench/
-  cli.py         CLI: run / list / validate
+  cli.py         CLI: run / compare / list / validate
   client.py      stdlib Cartesia client (/tts/bytes, /tts/sse), TTFB + total timing
   corpus.py      dataset schema validation and filtering
   metrics.py     percentiles, RTF, realtime speed, TTFB grade
   mock.py        deterministic offline synthesizer
   runner.py      benchmark orchestration and report assembly
   report.py      Markdown + JSON rendering
+  chart.py       dependency-free SVG bar charts (report + comparison)
+  compare.py     baseline-vs-candidate comparison, Markdown/JSON/SVG output
   redact.py      API-key masking for logs and errors
   wavutil.py     WAV duration parsing / PCM → WAV
   data/sentences.ko.json

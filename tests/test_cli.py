@@ -39,8 +39,9 @@ class CliTests(unittest.TestCase):
     def test_validate_ok(self):
         code, out, _ = run_cli(["validate"])
         self.assertEqual(code, 0)
-        self.assertIn("OK: 30 sentences", out)
+        self.assertIn("OK: 36 sentences", out)
         self.assertIn("numbers: 6", out)
+        self.assertIn("edge: 6", out)
 
     def test_validate_missing_dataset(self):
         code, _, err = run_cli(["validate", "--dataset", "/nonexistent.json"])
@@ -99,6 +100,72 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 0, err)
             data = json.loads((Path(tmp) / "report.json").read_text(encoding="utf-8"))
             self.assertEqual([r["sentence_id"] for r in data["results"]], ["date_01", "date_02"])
+
+    def test_offline_run_with_svg_chart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, err = run_cli(
+                [
+                    "run",
+                    "--mode",
+                    "offline",
+                    "--limit",
+                    "2",
+                    "--sample-rate",
+                    "16000",
+                    "--out-dir",
+                    tmp,
+                    "--formats",
+                    "md,json,svg",
+                    "--quiet",
+                ]
+            )
+            self.assertEqual(code, 0, err)
+            self.assertIn("svg:", out)
+            svg = (Path(tmp) / "report.svg").read_text(encoding="utf-8")
+            self.assertIn("<svg", svg)
+            self.assertIn("OFFLINE MOCK", svg)
+
+    def test_compare_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base_dir, cand_dir, cmp_dir = root / "base", root / "cand", root / "cmp"
+            code, _, err = run_cli(
+                ["run", "--mode", "offline", "--limit", "2", "--sample-rate", "16000",
+                 "--out-dir", str(base_dir), "--label", "base", "--quiet"]
+            )
+            self.assertEqual(code, 0, err)
+            code, _, err = run_cli(
+                ["run", "--mode", "offline", "--limit", "2", "--sample-rate", "16000",
+                 "--out-dir", str(cand_dir), "--label", "cand", "--quiet"]
+            )
+            self.assertEqual(code, 0, err)
+            code, out, err = run_cli(
+                [
+                    "compare",
+                    "--baseline",
+                    str(base_dir / "report.json"),
+                    "--candidate",
+                    str(cand_dir / "report.json"),
+                    "--out-dir",
+                    str(cmp_dir),
+                ]
+            )
+            self.assertEqual(code, 0, err)
+            self.assertIn("verdict: unchanged", out)
+            self.assertTrue((cmp_dir / "compare.md").exists())
+            self.assertTrue((cmp_dir / "compare.json").exists())
+            self.assertTrue((cmp_dir / "compare.svg").exists())
+            data = json.loads((cmp_dir / "compare.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["baseline"]["label"], "base")
+            self.assertEqual(data["candidate"]["label"], "cand")
+
+    def test_compare_missing_report_returns_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, err = run_cli(
+                ["compare", "--baseline", "/nonexistent/a.json", "--candidate", "/nonexistent/b.json", "--out-dir", tmp]
+            )
+            self.assertEqual(code, 2)
+            self.assertIn("error:", err)
 
     def test_live_requires_api_key(self):
         with tempfile.TemporaryDirectory() as tmp:

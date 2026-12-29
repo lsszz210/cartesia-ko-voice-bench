@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-CATEGORIES = ("numbers", "dates", "loanwords", "honorifics", "long")
+CATEGORIES = ("numbers", "dates", "loanwords", "honorifics", "long", "edge")
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]{1,39}$")
 _REQUIRED_FIELDS = ("id", "category", "text", "focus")
